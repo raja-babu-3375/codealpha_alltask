@@ -1,522 +1,469 @@
-function createArtworkDataUri(title, c1, c2, c3) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
-      <defs>
-        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${c1}"/>
-          <stop offset="55%" stop-color="${c2}"/>
-          <stop offset="100%" stop-color="${c3}"/>
-        </linearGradient>
-      </defs>
-      <rect width="640" height="400" fill="url(#g)"/>
-      <circle cx="460" cy="145" r="140" fill="#ffffff" opacity="0.1"/>
-      <circle cx="190" cy="270" r="185" fill="#000000" opacity="0.18"/>
-      <circle cx="320" cy="200" r="95" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.28"/>
-      <circle cx="320" cy="200" r="50" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.22"/>
-      <text x="34" y="356" fill="#ffffff" opacity="0.82" font-family="sans-serif" font-size="22" font-weight="700">${title}</text>
-    </svg>
-  `.trim();
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-/**
- * Generates a real, self-contained 16-bit PCM WAV Blob URL with warm synthesized chords
- * and arpeggios so the HTML5 <audio> element plays real audio reliably offline.
- */
-function synthesizeTrackWavUrl({ durationSec, tempoBpm, progression }) {
-  const sampleRate = 22050;
-  const totalSamples = Math.floor(sampleRate * durationSec);
-  const buffer = new ArrayBuffer(44 + totalSamples * 2);
-  const view = new DataView(buffer);
-
-  function writeString(offset, str) {
-    for (let i = 0; i < str.length; i++) {
-      view.setUint8(offset + i, str.charCodeAt(i));
-    }
-  }
-
-  // RIFF / WAVE header
-  writeString(0, "RIFF");
-  view.setUint32(4, 36 + totalSamples * 2, true);
-  writeString(8, "WAVE");
-  writeString(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // Mono
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeString(36, "data");
-  view.setUint32(40, totalSamples * 2, true);
-
-  const beatDuration = 60 / tempoBpm;
-  const stepDuration = beatDuration / 2; // Eighth-note arpeggio steps
-
-  for (let i = 0; i < totalSamples; i++) {
-    const t = i / sampleRate;
-    const stepIndex = Math.floor(t / stepDuration);
-    const chord = progression[Math.floor(stepIndex / 4) % progression.length];
-    const noteFreq = chord[stepIndex % chord.length];
-    const bassFreq = chord[0] * 0.5;
-
-    const localT = t % stepDuration;
-    const attack = Math.min(1, localT / 0.035);
-    const decay = Math.exp(-3.4 * localT);
-    const env = attack * decay;
-
-    // Warm harmonic blend for pad + plucked melody
-    const melody =
-      0.55 * Math.sin(2 * Math.PI * noteFreq * t) +
-      0.16 * Math.sin(2 * Math.PI * noteFreq * 2 * t);
-    const pad =
-      0.24 * Math.sin(2 * Math.PI * chord[0] * t) +
-      0.18 * Math.sin(2 * Math.PI * chord[1] * t) +
-      0.18 * Math.sin(2 * Math.PI * bassFreq * t);
-
-    // Master fade-in and fade-out
-    const fadeIn = Math.min(1, t / 0.45);
-    const fadeOut = Math.min(1, (durationSec - t) / 0.9);
-    const sample = (melody * env + pad * 0.55) * 0.38 * fadeIn * fadeOut;
-
-    const clamped = Math.max(-1, Math.min(1, sample));
-    view.setInt16(44 + i * 2, clamped * 0x7fff, true);
-  }
-
-  const blob = new Blob([buffer], { type: "audio/wav" });
-  return URL.createObjectURL(blob);
-}
-
-const INITIAL_TRACKS = [
+const GALLERY_ITEMS = [
   {
-    id: "midnight-lofi",
-    title: "Midnight Lo-Fi",
-    artist: "Pulse Synth Collective",
-    durationSec: 20,
-    tempoBpm: 84,
-    progression: [
-      [220.0, 261.63, 329.63, 392.0], // Am7
-      [174.61, 220.0, 261.63, 329.63], // Fmaj7
-      [196.0, 246.94, 293.66, 392.0], // G6
-      [164.81, 196.0, 246.94, 329.63] // Em7
-    ],
-    art: createArtworkDataUri("Midnight Lo-Fi", "#161b33", "#474973", "#a69cac")
+    id: "alpine-dawn",
+    title: "Alpine Dawn",
+    category: "Nature",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/alpine-dawn.svg",
+    description: "Golden morning light breaking across layered misty ridges and silent pine silhouettes."
   },
   {
-    id: "solar-drift",
-    title: "Solar Drift",
-    artist: "Kaito Waves",
-    durationSec: 22,
-    tempoBpm: 96,
-    progression: [
-      [261.63, 329.63, 392.0, 493.88], // Cmaj7
-      [220.0, 261.63, 329.63, 440.0], // Am
-      [174.61, 220.0, 261.63, 349.23], // F
-      [196.0, 246.94, 293.66, 392.0] // G
-    ],
-    art: createArtworkDataUri("Solar Drift", "#3d1c2e", "#b84a39", "#f2a65a")
+    id: "brutalist-atrium",
+    title: "Brutalist Atrium",
+    category: "Architecture",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/brutalist-atrium.svg",
+    description: "Monumental concrete arches pierced by sharp diagonal beams of afternoon sun."
   },
   {
-    id: "velvet-rain",
-    title: "Velvet Rain",
-    artist: "Nora & Echo",
-    durationSec: 24,
-    tempoBpm: 76,
-    progression: [
-      [196.0, 233.08, 293.66, 349.23], // Gm7
-      [155.56, 196.0, 233.08, 293.66], // Ebmaj7
-      [174.61, 220.0, 261.63, 349.23], // F
-      [146.83, 174.61, 220.0, 293.66] // Dm7
-    ],
-    art: createArtworkDataUri("Velvet Rain", "#0f2027", "#203a43", "#2c5364")
+    id: "chromatic-waves",
+    title: "Chromatic Waves",
+    category: "Abstract",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/chromatic-waves.svg",
+    description: "Flowing translucent ribbons of coral, cobalt, and amber layered over deep violet."
   },
   {
-    id: "neon-horizon",
-    title: "Neon Horizon",
-    artist: "Arlo Prism",
-    durationSec: 18,
-    tempoBpm: 108,
-    progression: [
-      [246.94, 293.66, 369.99, 440.0], // Bm7
-      [196.0, 246.94, 293.66, 369.99], // Gmaj7
-      [220.0, 277.18, 329.63, 440.0], // A
-      [185.0, 220.0, 277.18, 369.99] // F#m7
-    ],
-    art: createArtworkDataUri("Neon Horizon", "#1f0d3b", "#6b1d78", "#2d9cdb")
+    id: "nebula-veil",
+    title: "Nebula Veil",
+    category: "Cosmos",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/nebula-veil.svg",
+    description: "Interstellar clouds glowing in magenta and cyan amid a quiet field of distant stars."
   },
   {
-    id: "glass-echoes",
-    title: "Glass Echoes",
-    artist: "Lumen Studio",
-    durationSec: 21,
-    tempoBpm: 88,
-    progression: [
-      [293.66, 349.23, 440.0, 523.25], // Dm7
-      [233.08, 293.66, 349.23, 440.0], // Bbmaj7
-      [261.63, 329.63, 392.0, 493.88], // Cmaj7
-      [220.0, 261.63, 329.63, 392.0] // Am7
-    ],
-    art: createArtworkDataUri("Glass Echoes", "#0b2e26", "#16695a", "#4ecdc4")
+    id: "emerald-fjord",
+    title: "Emerald Fjord",
+    category: "Nature",
+    year: "2025",
+    dimensions: "1200 × 900",
+    src: "images/emerald-fjord.svg",
+    description: "Steep slate cliffs mirrored in still glacial water beneath a pale northern sun."
+  },
+  {
+    id: "glass-pavilion",
+    title: "Glass Pavilion",
+    category: "Architecture",
+    year: "2025",
+    dimensions: "1200 × 900",
+    src: "images/glass-pavilion.svg",
+    description: "A minimalist steel-and-glass sanctuary glowing warmly over a twilight reflecting pool."
+  },
+  {
+    id: "bauhaus-equilibrium",
+    title: "Bauhaus Equilibrium",
+    category: "Abstract",
+    year: "2025",
+    dimensions: "1200 × 900",
+    src: "images/bauhaus-equilibrium.svg",
+    description: "Crisp geometric balance of ochre, terracotta, Prussian blue, and warm ivory."
+  },
+  {
+    id: "solar-eclipse",
+    title: "Total Corona",
+    category: "Cosmos",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/solar-eclipse.svg",
+    description: "A radiant solar corona suspended above an untouched obsidian horizon."
+  },
+  {
+    id: "botanical-zen",
+    title: "Desert Botanical",
+    category: "Nature",
+    year: "2025",
+    dimensions: "1200 × 900",
+    src: "images/botanical-zen.svg",
+    description: "Sun-warmed dunes and delicate desert flora cast in quiet silhouette."
+  },
+  {
+    id: "spiral-rotunda",
+    title: "Spiral Oculus",
+    category: "Architecture",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/spiral-rotunda.svg",
+    description: "Upward view through concentric steel ribs spiraling toward a daylight oculus."
+  },
+  {
+    id: "liquid-amber",
+    title: "Liquid Amber",
+    category: "Abstract",
+    year: "2026",
+    dimensions: "1200 × 900",
+    src: "images/liquid-amber.svg",
+    description: "Luminous suspended spheres catching warm studio highlights against deep shadow."
+  },
+  {
+    id: "saturn-horizon",
+    title: "Ringed Horizon",
+    category: "Cosmos",
+    year: "2025",
+    dimensions: "1200 × 900",
+    src: "images/saturn-horizon.svg",
+    description: "A ringed gas giant drifting in deep indigo space beside its pale icy moon."
   }
 ];
 
+const CATEGORIES = ["All", "Nature", "Architecture", "Abstract", "Cosmos"];
+
 const state = {
-  tracks: [],
+  category: "All",
+  visualFilter: "original",
+  filteredItems: [...GALLERY_ITEMS],
   currentIndex: 0,
-  isPlaying: false,
-  isShuffle: false,
-  isRepeat: false,
-  isAutoplay: true,
-  isSeeking: false,
-  lastVolume: 0.8
+  isLightboxOpen: false,
+  autoplayTimer: null,
+  touchStartX: 0,
+  lastFocusedEl: null
 };
 
 const dom = {
-  audio: document.getElementById("audioElement"),
-  playerLayout: document.querySelector(".player-layout"),
-  artworkFrame: document.getElementById("artworkFrame"),
-  trackArt: document.getElementById("trackArt"),
-  trackTitle: document.getElementById("trackTitle"),
-  trackArtist: document.getElementById("trackArtist"),
-  trackDurationBadge: document.getElementById("trackDurationBadge"),
-  progressBar: document.getElementById("progressBar"),
-  progressFill: document.getElementById("progressFill"),
-  currentTimeEl: document.getElementById("currentTimeEl"),
-  totalTimeEl: document.getElementById("totalTimeEl"),
-  playPauseBtn: document.getElementById("playPauseBtn"),
+  categoryFilters: document.getElementById("categoryFilters"),
+  visualFilters: document.getElementById("visualFilters"),
+  galleryGrid: document.getElementById("galleryGrid"),
+  galleryCount: document.getElementById("galleryCount"),
+  slideshowBtn: document.getElementById("slideshowBtn"),
+  themeToggle: document.getElementById("themeToggle"),
+  lightbox: document.getElementById("lightbox"),
+  lightboxImage: document.getElementById("lightboxImage"),
+  lightboxTitle: document.getElementById("lightboxTitle"),
+  lightboxDesc: document.getElementById("lightboxDesc"),
+  lightboxMeta: document.getElementById("lightboxMeta"),
+  lightboxCounter: document.getElementById("lightboxCounter"),
+  lightboxCategory: document.getElementById("lightboxCategory"),
+  lightboxThumbs: document.getElementById("lightboxThumbs"),
   prevBtn: document.getElementById("prevBtn"),
   nextBtn: document.getElementById("nextBtn"),
-  shuffleBtn: document.getElementById("shuffleBtn"),
-  repeatBtn: document.getElementById("repeatBtn"),
-  muteBtn: document.getElementById("muteBtn"),
-  volumeSlider: document.getElementById("volumeSlider"),
-  volumeValue: document.getElementById("volumeValue"),
-  autoplayToggle: document.getElementById("autoplayToggle"),
-  playlistToggleBtn: document.getElementById("playlistToggleBtn"),
-  playlistList: document.getElementById("playlistList"),
-  playlistCount: document.getElementById("playlistCount"),
-  localAudioInput: document.getElementById("localAudioInput")
+  closeLightboxBtn: document.getElementById("closeLightboxBtn"),
+  autoplayBtn: document.getElementById("autoplayBtn")
 };
 
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${String(secs).padStart(2, "0")}`;
+function initTheme() {
+  const saved = localStorage.getItem("lumina-theme");
+  if (saved === "light" || saved === "dark") {
+    document.documentElement.setAttribute("data-theme", saved);
+  }
 }
 
-function buildInitialTracks() {
-  state.tracks = INITIAL_TRACKS.map((track) => ({
-    ...track,
-    src: synthesizeTrackWavUrl(track)
-  }));
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "dark";
+  const next = current === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("lumina-theme", next);
 }
 
-function renderPlaylist() {
-  dom.playlistList.innerHTML = "";
-  const count = state.tracks.length;
-  dom.playlistCount.textContent = `${count} ${count === 1 ? "track" : "tracks"}`;
+function renderCategoryPills() {
+  dom.categoryFilters.innerHTML = "";
+  CATEGORIES.forEach((cat) => {
+    const count =
+      cat === "All"
+        ? GALLERY_ITEMS.length
+        : GALLERY_ITEMS.filter((item) => item.category === cat).length;
 
-  state.tracks.forEach((track, index) => {
-    const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `playlist-item${index === state.currentIndex ? " is-active" : ""}`;
-    btn.innerHTML = `
-      <img class="playlist-thumb" src="${track.art}" alt="" />
-      <span class="playlist-meta">
-        <span class="playlist-track-name">${track.title}</span>
-        <span class="playlist-track-artist">${track.artist}</span>
-      </span>
-      <span class="playlist-track-dur">${formatTime(track.durationSec)}</span>
-    `;
-    btn.addEventListener("click", () => {
-      loadTrack(index, true);
-    });
-    li.appendChild(btn);
-    dom.playlistList.appendChild(li);
+    btn.className = `filter-pill${state.category === cat ? " is-active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(state.category === cat));
+    btn.dataset.category = cat;
+    btn.innerHTML = `<span>${cat}</span><span class="pill-count">${count}</span>`;
+    btn.addEventListener("click", () => setCategory(cat));
+    dom.categoryFilters.appendChild(btn);
   });
 }
 
-function updatePlayUI(playing) {
-  state.isPlaying = playing;
-  dom.playPauseBtn.classList.toggle("is-playing", playing);
-  dom.playPauseBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
-  dom.artworkFrame.classList.toggle("is-playing", playing);
-}
+function setCategory(category) {
+  state.category = category;
+  state.filteredItems =
+    category === "All"
+      ? [...GALLERY_ITEMS]
+      : GALLERY_ITEMS.filter((item) => item.category === category);
 
-function loadTrack(index, shouldPlay = false) {
-  if (!state.tracks.length) return;
-  const total = state.tracks.length;
-  state.currentIndex = (index + total) % total;
+  renderCategoryPills();
+  renderGallery();
 
-  const track = state.tracks[state.currentIndex];
-  dom.audio.src = track.src;
-  dom.audio.load();
-
-  dom.trackArt.src = track.art;
-  dom.trackArt.alt = `${track.title} artwork`;
-  dom.trackTitle.textContent = track.title;
-  dom.trackArtist.textContent = track.artist;
-
-  const durText = formatTime(track.durationSec);
-  dom.totalTimeEl.textContent = durText;
-  dom.trackDurationBadge.textContent = durText;
-  dom.currentTimeEl.textContent = "0:00";
-  dom.progressFill.style.width = "0%";
-  dom.progressBar.setAttribute("aria-valuenow", "0");
-
-  renderPlaylist();
-
-  if (shouldPlay) {
-    playAudio();
-  } else {
-    updatePlayUI(false);
+  if (state.isLightboxOpen) {
+    state.currentIndex = 0;
+    renderLightboxThumbs();
+    updateLightboxContent(false);
   }
 }
 
-async function playAudio() {
-  try {
-    await dom.audio.play();
-    updatePlayUI(true);
-  } catch {
-    updatePlayUI(false);
-  }
+function setVisualFilter(filterName) {
+  state.visualFilter = filterName;
+  dom.galleryGrid.setAttribute("data-visual-filter", filterName);
+  dom.lightbox.setAttribute("data-visual-filter", filterName);
+
+  dom.visualFilters.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.filter === filterName);
+  });
+
+  document.querySelectorAll("[data-lb-filter]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.lbFilter === filterName);
+  });
 }
 
-function pauseAudio() {
-  dom.audio.pause();
-  updatePlayUI(false);
-}
+function renderGallery() {
+  dom.galleryGrid.innerHTML = "";
+  const total = GALLERY_ITEMS.length;
+  const shown = state.filteredItems.length;
+  dom.galleryCount.textContent = `Showing ${shown} of ${total} works`;
 
-function togglePlayPause() {
-  if (dom.audio.paused) {
-    playAudio();
-  } else {
-    pauseAudio();
-  }
-}
+  state.filteredItems.forEach((item, index) => {
+    const card = document.createElement("figure");
+    card.className = "gallery-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `View ${item.title} (${item.category})`);
+    card.style.animationDelay = `${Math.min(index * 45, 320)}ms`;
 
-function playNext(fromAutoplay = false) {
-  if (fromAutoplay && state.isRepeat) {
-    dom.audio.currentTime = 0;
-    playAudio();
-    return;
-  }
+    card.innerHTML = `
+      <div class="card-media">
+        <img
+          class="card-img filterable-img"
+          src="${item.src}"
+          alt="${item.title} — ${item.description}"
+          loading="lazy"
+        />
+        <div class="card-overlay" aria-hidden="true">
+          <div class="card-overlay-top">
+            <span class="card-badge">${item.category}</span>
+            <span class="card-expand-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="card-overlay-bottom">
+            <p class="card-hover-desc">${item.description}</p>
+          </div>
+        </div>
+      </div>
+      <figcaption class="card-body">
+        <div>
+          <h2 class="card-title">${item.title}</h2>
+          <p class="card-meta">${item.year} &middot; ${item.dimensions}</p>
+        </div>
+        <span class="card-category-tag">${item.category}</span>
+      </figcaption>
+    `;
 
-  if (state.isShuffle && state.tracks.length > 1) {
-    let nextIndex = state.currentIndex;
-    while (nextIndex === state.currentIndex) {
-      nextIndex = Math.floor(Math.random() * state.tracks.length);
-    }
-    loadTrack(nextIndex, state.isPlaying || fromAutoplay);
-    return;
-  }
-
-  loadTrack(state.currentIndex + 1, state.isPlaying || fromAutoplay);
-}
-
-function playPrev() {
-  if (dom.audio.currentTime > 3) {
-    dom.audio.currentTime = 0;
-    return;
-  }
-  loadTrack(state.currentIndex - 1, state.isPlaying);
-}
-
-function updateProgressUI() {
-  if (state.isSeeking) return;
-  const duration = dom.audio.duration || state.tracks[state.currentIndex]?.durationSec || 0;
-  const current = dom.audio.currentTime || 0;
-  const percent = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
-
-  dom.progressFill.style.width = `${percent}%`;
-  dom.progressBar.setAttribute("aria-valuenow", String(Math.round(percent)));
-  dom.currentTimeEl.textContent = formatTime(current);
-  if (Number.isFinite(dom.audio.duration) && dom.audio.duration > 0) {
-    const durStr = formatTime(dom.audio.duration);
-    dom.totalTimeEl.textContent = durStr;
-    dom.trackDurationBadge.textContent = durStr;
-  }
-}
-
-function seekToClientX(clientX) {
-  const rect = dom.progressBar.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-  const duration = dom.audio.duration || state.tracks[state.currentIndex]?.durationSec || 0;
-  if (duration > 0) {
-    dom.audio.currentTime = ratio * duration;
-    dom.progressFill.style.width = `${ratio * 100}%`;
-    dom.currentTimeEl.textContent = formatTime(dom.audio.currentTime);
-  }
-}
-
-function setVolume(vol01) {
-  const clamped = Math.max(0, Math.min(1, vol01));
-  dom.audio.volume = clamped;
-  dom.audio.muted = clamped === 0;
-  if (clamped > 0) state.lastVolume = clamped;
-
-  const pct = Math.round(clamped * 100);
-  dom.volumeSlider.value = String(pct);
-  dom.volumeValue.textContent = `${pct}%`;
-  dom.muteBtn.classList.toggle("is-muted", clamped === 0);
-}
-
-function toggleMute() {
-  if (dom.audio.muted || dom.audio.volume === 0) {
-    setVolume(state.lastVolume || 0.8);
-  } else {
-    setVolume(0);
-  }
-}
-
-function handleLocalFiles(files) {
-  const added = Array.from(files).filter((f) => f.type.startsWith("audio/"));
-  if (!added.length) return;
-
-  const startIndex = state.tracks.length;
-  added.forEach((file) => {
-    const cleanTitle = file.name.replace(/\.[^.]+$/, "");
-    const objectUrl = URL.createObjectURL(file);
-    const trackObj = {
-      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title: cleanTitle,
-      artist: "Local Audio File",
-      durationSec: 0,
-      src: objectUrl,
-      art: createArtworkDataUri(cleanTitle, "#1b2838", "#2d5a7b", "#54a0ff")
-    };
-
-    // Probe real metadata duration for playlist display
-    const probe = new Audio(objectUrl);
-    probe.addEventListener("loadedmetadata", () => {
-      if (Number.isFinite(probe.duration)) {
-        trackObj.durationSec = probe.duration;
-        renderPlaylist();
+    card.addEventListener("click", () => openLightbox(index));
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLightbox(index);
       }
     });
 
-    state.tracks.push(trackObj);
+    dom.galleryGrid.appendChild(card);
   });
+}
 
-  renderPlaylist();
-  loadTrack(startIndex, true);
+function renderLightboxThumbs() {
+  dom.lightboxThumbs.innerHTML = "";
+  state.filteredItems.forEach((item, idx) => {
+    const thumb = document.createElement("button");
+    thumb.type = "button";
+    thumb.className = `lb-thumb${idx === state.currentIndex ? " is-active" : ""}`;
+    thumb.setAttribute("aria-label", `Jump to ${item.title}`);
+    thumb.innerHTML = `<img class="filterable-img" src="${item.src}" alt="" />`;
+    thumb.addEventListener("click", () => goToIndex(idx));
+    dom.lightboxThumbs.appendChild(thumb);
+  });
+}
+
+function openLightbox(index, startAutoplay = false) {
+  if (!state.filteredItems.length) return;
+  state.lastFocusedEl = document.activeElement;
+  state.currentIndex = index;
+  state.isLightboxOpen = true;
+
+  renderLightboxThumbs();
+  updateLightboxContent(false);
+
+  dom.lightbox.classList.add("is-open");
+  dom.lightbox.setAttribute("aria-hidden", "false");
+  document.body.classList.add("lightbox-open");
+
+  if (startAutoplay) {
+    startSlideshow();
+  }
+
+  requestAnimationFrame(() => {
+    dom.closeLightboxBtn.focus();
+  });
+}
+
+function closeLightbox() {
+  stopSlideshow();
+  state.isLightboxOpen = false;
+  dom.lightbox.classList.remove("is-open");
+  dom.lightbox.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("lightbox-open");
+
+  if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+    state.lastFocusedEl.focus();
+  }
+}
+
+function updateLightboxContent(animate = true) {
+  const item = state.filteredItems[state.currentIndex];
+  if (!item) return;
+
+  const applyUpdate = () => {
+    dom.lightboxImage.src = item.src;
+    dom.lightboxImage.alt = `${item.title} — ${item.description}`;
+    dom.lightboxTitle.textContent = item.title;
+    dom.lightboxDesc.textContent = item.description;
+    dom.lightboxMeta.textContent = `${item.year} · ${item.dimensions}`;
+    dom.lightboxCounter.textContent = `${state.currentIndex + 1} / ${state.filteredItems.length}`;
+    dom.lightboxCategory.textContent = item.category;
+
+    const thumbs = dom.lightboxThumbs.querySelectorAll(".lb-thumb");
+    thumbs.forEach((thumb, idx) => {
+      const active = idx === state.currentIndex;
+      thumb.classList.toggle("is-active", active);
+      if (active) {
+        thumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  };
+
+  if (!animate) {
+    applyUpdate();
+    return;
+  }
+
+  dom.lightboxImage.classList.add("is-switching");
+  window.setTimeout(() => {
+    applyUpdate();
+    dom.lightboxImage.classList.remove("is-switching");
+  }, 140);
+}
+
+function goToIndex(index) {
+  const len = state.filteredItems.length;
+  if (!len) return;
+  state.currentIndex = (index + len) % len;
+  updateLightboxContent(true);
+}
+
+function showPrev() {
+  goToIndex(state.currentIndex - 1);
+}
+
+function showNext() {
+  goToIndex(state.currentIndex + 1);
+}
+
+function startSlideshow() {
+  stopSlideshow();
+  dom.autoplayBtn.classList.add("is-playing");
+  state.autoplayTimer = window.setInterval(() => {
+    showNext();
+  }, 3500);
+}
+
+function stopSlideshow() {
+  if (state.autoplayTimer) {
+    clearInterval(state.autoplayTimer);
+    state.autoplayTimer = null;
+  }
+  dom.autoplayBtn.classList.remove("is-playing");
+}
+
+function toggleSlideshow() {
+  if (state.autoplayTimer) {
+    stopSlideshow();
+  } else {
+    startSlideshow();
+  }
 }
 
 function bindEvents() {
-  dom.playPauseBtn.addEventListener("click", togglePlayPause);
-  dom.nextBtn.addEventListener("click", () => playNext(false));
-  dom.prevBtn.addEventListener("click", playPrev);
+  dom.themeToggle.addEventListener("click", toggleTheme);
 
-  dom.shuffleBtn.addEventListener("click", () => {
-    state.isShuffle = !state.isShuffle;
-    dom.shuffleBtn.setAttribute("aria-pressed", String(state.isShuffle));
+  dom.slideshowBtn.addEventListener("click", () => {
+    openLightbox(0, true);
   });
 
-  dom.repeatBtn.addEventListener("click", () => {
-    state.isRepeat = !state.isRepeat;
-    dom.repeatBtn.setAttribute("aria-pressed", String(state.isRepeat));
+  dom.visualFilters.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-filter]");
+    if (btn) setVisualFilter(btn.dataset.filter);
   });
 
-  dom.autoplayToggle.addEventListener("change", (event) => {
-    state.isAutoplay = event.target.checked;
+  document.querySelectorAll("[data-lb-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => setVisualFilter(btn.dataset.lbFilter));
   });
 
-  dom.playlistToggleBtn.addEventListener("click", () => {
-    const hidden = dom.playerLayout.classList.toggle("is-playlist-hidden");
-    dom.playlistToggleBtn.setAttribute("aria-expanded", String(!hidden));
+  dom.prevBtn.addEventListener("click", () => {
+    stopSlideshow();
+    showPrev();
   });
 
-  // Progress seeking (mouse & pointer)
-  dom.progressBar.addEventListener("pointerdown", (event) => {
-    state.isSeeking = true;
-    dom.progressBar.setPointerCapture(event.pointerId);
-    seekToClientX(event.clientX);
+  dom.nextBtn.addEventListener("click", () => {
+    stopSlideshow();
+    showNext();
   });
 
-  dom.progressBar.addEventListener("pointermove", (event) => {
-    if (state.isSeeking) {
-      seekToClientX(event.clientX);
-    }
+  dom.autoplayBtn.addEventListener("click", toggleSlideshow);
+  dom.closeLightboxBtn.addEventListener("click", closeLightbox);
+
+  dom.lightbox.querySelectorAll("[data-close-lightbox]").forEach((el) => {
+    el.addEventListener("click", closeLightbox);
   });
 
-  dom.progressBar.addEventListener("pointerup", () => {
-    state.isSeeking = false;
-  });
+  document.addEventListener("keydown", (event) => {
+    if (!state.isLightboxOpen) return;
 
-  dom.progressBar.addEventListener("pointercancel", () => {
-    state.isSeeking = false;
-  });
-
-  dom.progressBar.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      dom.audio.currentTime = Math.min(dom.audio.duration || 0, dom.audio.currentTime + 5);
+    if (event.key === "Escape") {
+      closeLightbox();
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      dom.audio.currentTime = Math.max(0, dom.audio.currentTime - 5);
-    }
-  });
-
-  // Volume events
-  dom.volumeSlider.addEventListener("input", (event) => {
-    setVolume(Number(event.target.value) / 100);
-  });
-  dom.muteBtn.addEventListener("click", toggleMute);
-
-  // Audio events
-  dom.audio.addEventListener("loadedmetadata", () => {
-    const idx = state.currentIndex;
-    if (Number.isFinite(dom.audio.duration) && dom.audio.duration > 0) {
-      state.tracks[idx].durationSec = dom.audio.duration;
-      updateProgressUI();
-      renderPlaylist();
-    }
-  });
-
-  dom.audio.addEventListener("timeupdate", updateProgressUI);
-
-  dom.audio.addEventListener("ended", () => {
-    if (state.isRepeat || state.isAutoplay) {
-      playNext(true);
-    } else {
-      updatePlayUI(false);
-    }
-  });
-
-  dom.localAudioInput.addEventListener("change", (event) => {
-    if (event.target.files?.length) {
-      handleLocalFiles(event.target.files);
-      event.target.value = "";
-    }
-  });
-
-  // Global keyboard shortcuts
-  document.addEventListener("keydown", (event) => {
-    const tag = event.target?.tagName;
-    if (tag === "INPUT" && event.target.type !== "range") return;
-
-    if (event.code === "Space" && tag !== "BUTTON") {
+      stopSlideshow();
+      showPrev();
+    } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      togglePlayPause();
-    } else if (event.key.toLowerCase() === "m") {
-      event.preventDefault();
-      toggleMute();
-    } else if (event.key === "ArrowRight" && event.target !== dom.progressBar) {
-      event.preventDefault();
-      dom.audio.currentTime = Math.min(dom.audio.duration || 0, dom.audio.currentTime + 5);
-    } else if (event.key === "ArrowLeft" && event.target !== dom.progressBar) {
-      event.preventDefault();
-      dom.audio.currentTime = Math.max(0, dom.audio.currentTime - 5);
+      stopSlideshow();
+      showNext();
     }
   });
+
+  // Touch swipe support inside lightbox
+  dom.lightbox.addEventListener(
+    "touchstart",
+    (event) => {
+      state.touchStartX = event.changedTouches[0].clientX;
+    },
+    { passive: true }
+  );
+
+  dom.lightbox.addEventListener(
+    "touchend",
+    (event) => {
+      if (!state.isLightboxOpen) return;
+      const diff = event.changedTouches[0].clientX - state.touchStartX;
+      if (Math.abs(diff) > 45) {
+        stopSlideshow();
+        if (diff > 0) showPrev();
+        else showNext();
+      }
+    },
+    { passive: true }
+  );
 }
 
 function init() {
-  buildInitialTracks();
-  setVolume(0.8);
-  loadTrack(0, false);
+  initTheme();
+  setVisualFilter("original");
+  renderCategoryPills();
+  renderGallery();
   bindEvents();
 }
 
