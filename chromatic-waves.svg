@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#130f26"/>
+      <stop offset="100%" stop-color="#2a1647"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="50%" stop-color="#f79d65"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ea8de"/>
+      <stop offset="50%" stop-color="#72efdd"/>
+      <stop offset="100%" stop-color="#b5179e"/>
+    </linearGradient>
+    <linearGradient id="wave3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f72585"/>
+      <stop offset="100%" stop-color="#4361ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <path d="M-40 310 C220 120, 480 480, 760 280 C960 140, 1100 220, 1240 160 L1240 940 L-40 940 Z" fill="url(#wave3)" opacity="0.72"/>
+  <path d="M-40 460 C260 270, 540 600, 820 400 C1020 260, 1140 360, 1240 300 L1240 940 L-40 940 Z" fill="url(#wave2)" opacity="0.82"/>
+  <path d="M-40 620 C240 460, 560 740, 860 550 C1050 430, 1150 510, 1240 460 L1240 940 L-40 940 Z" fill="url(#wave1)" opacity="0.9"/>
+  <circle cx="910" cy="210" r="88" fill="#ffe6a7" opacity="0.9"/>
+</svg>

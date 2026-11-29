@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#3c1b18"/>
+      <stop offset="55%" stop-color="#1c1118"/>
+      <stop offset="100%" stop-color="#0b090e"/>
+    </radialGradient>
+    <radialGradient id="orb1" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff0c9"/>
+      <stop offset="40%" stop-color="#f29f4b"/>
+      <stop offset="100%" stop-color="#912f23"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#ffdfc2"/>
+      <stop offset="50%" stop-color="#d45d4c"/>
+      <stop offset="100%" stop-color="#4e1623"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <circle cx="720" cy="490" r="280" fill="url(#orb2)" opacity="0.86"/>
+  <circle cx="480" cy="390" r="230" fill="url(#orb1)" opacity="0.92"/>
+  <circle cx="840" cy="240" r="95" fill="url(#orb1)" opacity="0.78"/>
+  <ellipse cx="420" cy="305" rx="68" ry="34" transform="rotate(-24 420 305)" fill="#fff8e8" opacity="0.35"/>
+  <ellipse cx="695" cy="410" rx="90" ry="38" transform="rotate(-18 695 410)" fill="#fff2dc" opacity="0.22"/>
+</svg>

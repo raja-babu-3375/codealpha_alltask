@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c3038"/>
+      <stop offset="100%" stop-color="#14161b"/>
+    </linearGradient>
+    <linearGradient id="sunbeam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe7b8" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#e5aa68" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#e5aa68" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#wall)"/>
+  <!-- Outer colonnade arches -->
+  <path d="M80 900 L80 340 A220 220 0 0 1 520 340 L520 900 Z" fill="#181b21"/>
+  <path d="M130 900 L130 350 A170 170 0 0 1 470 350 L470 900 Z" fill="#0d0f13"/>
+  <path d="M580 900 L580 340 A220 220 0 0 1 1020 340 L1020 900 Z" fill="#232730"/>
+  <path d="M630 900 L630 350 A170 170 0 0 1 970 350 L970 900 Z" fill="#dfba89"/>
+  <!-- Architectural shadow & light slabs -->
+  <polygon points="630,900 970,900 1200,900 1200,580 790,350" fill="url(#sunbeam)"/>
+  <rect x="0" y="740" width="1200" height="160" fill="#12141a" opacity="0.65"/>
+  <polygon points="630,740 970,740 1200,900 780,900" fill="#e6be8a" opacity="0.82"/>
+  <!-- Minimalist figure silhouette for scale -->
+  <circle cx="810" cy="686" r="11" fill="#14161b"/>
+  <path d="M798 702 L822 702 L826 756 L794 756 Z" fill="#14161b"/>
+</svg>

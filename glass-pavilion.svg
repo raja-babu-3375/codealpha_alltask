@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="dusk" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141c3a"/>
+      <stop offset="52%" stop-color="#384f7d"/>
+      <stop offset="100%" stop-color="#d58b76"/>
+    </linearGradient>
+    <linearGradient id="interior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdcb0"/>
+      <stop offset="100%" stop-color="#df8c56"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#223152"/>
+      <stop offset="100%" stop-color="#0b101d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="580" fill="url(#dusk)"/>
+  <rect y="580" width="1200" height="320" fill="url(#pool)"/>
+  <!-- Pavilion deck -->
+  <rect x="130" y="555" width="940" height="25" fill="#1b1f29"/>
+  <!-- Glowing glass box -->
+  <rect x="240" y="300" width="720" height="255" fill="url(#interior)" opacity="0.92"/>
+  <!-- Roof overhang -->
+  <rect x="170" y="275" width="860" height="28" fill="#11141c"/>
+  <!-- Mullions -->
+  <g fill="#161a24">
+    <rect x="240" y="300" width="14" height="255"/>
+    <rect x="420" y="300" width="10" height="255"/>
+    <rect x="600" y="300" width="10" height="255"/>
+    <rect x="780" y="300" width="10" height="255"/>
+    <rect x="946" y="300" width="14" height="255"/>
+  </g>
+  <!-- Reflection in water -->
+  <rect x="240" y="580" width="720" height="210" fill="url(#interior)" opacity="0.24"/>
+  <g stroke="#ffe5bd" stroke-width="2" opacity="0.35">
+    <line x1="250" y1="615" x2="950" y2="615"/>
+    <line x1="290" y1="660" x2="910" y2="660"/>
+    <line x1="340" y1="715" x2="860" y2="715"/>
+    <line x1="420" y1="775" x2="780" y2="775"/>
+  </g>
+</svg>

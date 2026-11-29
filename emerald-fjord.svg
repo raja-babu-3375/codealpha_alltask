@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d2530"/>
+      <stop offset="55%" stop-color="#20505b"/>
+      <stop offset="100%" stop-color="#87c0b7"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5ca39d"/>
+      <stop offset="40%" stop-color="#19424b"/>
+      <stop offset="100%" stop-color="#07161c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="560" fill="url(#sky)"/>
+  <circle cx="600" cy="370" r="145" fill="#d9f4ec" opacity="0.22"/>
+  <circle cx="600" cy="370" r="55" fill="#e9faf5" opacity="0.85"/>
+  <!-- Left & Right Fjord Cliffs -->
+  <path d="M0 140 L210 230 L340 420 L480 560 L0 560 Z" fill="#132d33"/>
+  <path d="M0 240 L170 320 L310 480 L410 560 L0 560 Z" fill="#0b1e23"/>
+  <path d="M1200 110 L960 210 L820 400 L700 560 L1200 560 Z" fill="#18383e"/>
+  <path d="M1200 220 L1020 300 L880 460 L790 560 L1200 560 Z" fill="#0c2126"/>
+  <!-- Water -->
+  <rect y="560" width="1200" height="340" fill="url(#water)"/>
+  <!-- Cliff reflections -->
+  <path d="M0 560 L480 560 L340 720 L170 840 L0 900 Z" fill="#09191e" opacity="0.72"/>
+  <path d="M1200 560 L700 560 L820 730 L1020 850 L1200 900 Z" fill="#09191e" opacity="0.72"/>
+  <!-- Water shimmer lines -->
+  <g stroke="#bfeae1" stroke-linecap="round" opacity="0.45">
+    <line x1="530" y1="590" x2="670" y2="590" stroke-width="3"/>
+    <line x1="555" y1="620" x2="645" y2="620" stroke-width="2.5"/>
+    <line x1="510" y1="660" x2="690" y2="660" stroke-width="2"/>
+    <line x1="545" y1="710" x2="655" y2="710" stroke-width="2"/>
+    <line x1="570" y1="770" x2="630" y2="770" stroke-width="1.5"/>
+  </g>
+</svg>

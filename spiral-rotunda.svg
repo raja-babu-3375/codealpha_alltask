@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="oculus" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#f7f4ec"/>
+      <stop offset="28%" stop-color="#b4cde2"/>
+      <stop offset="65%" stop-color="#35465c"/>
+      <stop offset="100%" stop-color="#11161f"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#10151d"/>
+  <circle cx="600" cy="450" r="460" fill="url(#oculus)"/>
+  <!-- Concentric architectural spiral rings -->
+  <circle cx="600" cy="450" r="395" fill="none" stroke="#1e2736" stroke-width="34"/>
+  <circle cx="615" cy="442" r="330" fill="none" stroke="#2c3a4f" stroke-width="28"/>
+  <circle cx="626" cy="436" r="270" fill="none" stroke="#455873" stroke-width="22"/>
+  <circle cx="634" cy="430" r="214" fill="none" stroke="#69809f" stroke-width="18"/>
+  <circle cx="640" cy="426" r="162" fill="none" stroke="#99b1cc" stroke-width="14"/>
+  <circle cx="644" cy="422" r="114" fill="none" stroke="#d5e2ef" stroke-width="10"/>
+  <circle cx="646" cy="420" r="74" fill="#f7f6f1"/>
+  <!-- Radial ribs -->
+  <g stroke="#11161f" stroke-width="3" opacity="0.45">
+    <line x1="646" y1="420" x2="1080" y2="120"/>
+    <line x1="646" y1="420" x2="1120" y2="540"/>
+    <line x1="646" y1="420" x2="880" y2="880"/>
+    <line x1="646" y1="420" x2="360" y2="880"/>
+    <line x1="646" y1="420" x2="120" y2="520"/>
+    <line x1="646" y1="420" x2="220" y2="80"/>
+  </g>
+</svg>

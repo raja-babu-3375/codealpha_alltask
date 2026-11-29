@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="corona" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#fff8e7"/>
+      <stop offset="28%" stop-color="#ffaa5a" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#c94b4b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0b0c16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#070811"/>
+      <stop offset="70%" stop-color="#171224"/>
+      <stop offset="100%" stop-color="#361c2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <circle cx="600" cy="380" r="390" fill="url(#corona)"/>
+  <!-- Corona flare ring -->
+  <circle cx="600" cy="380" r="126" fill="#ffedd1"/>
+  <!-- Moon disc -->
+  <circle cx="600" cy="380" r="118" fill="#080910"/>
+  <!-- Alien horizon -->
+  <path d="M0 730 Q300 660 600 715 T1200 695 L1200 900 L0 900 Z" fill="#0d0b14"/>
+  <path d="M0 790 Q420 755 780 810 T1200 780 L1200 900 L0 900 Z" fill="#05050a"/>
+  <!-- Stars -->
+  <g fill="#fff8e7" opacity="0.75">
+    <circle cx="170" cy="140" r="2"/>
+    <circle cx="290" cy="240" r="1.5"/>
+    <circle cx="940" cy="170" r="2.2"/>
+    <circle cx="1050" cy="290" r="1.6"/>
+    <circle cx="140" cy="460" r="1.8"/>
+  </g>
+</svg>

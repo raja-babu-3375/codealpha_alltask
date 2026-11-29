@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="space" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#1a1236"/>
+      <stop offset="60%" stop-color="#0a0918"/>
+      <stop offset="100%" stop-color="#04040a"/>
+    </radialGradient>
+    <radialGradient id="neb1" cx="42%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#ff6ec7" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="#7b2cbf" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7b2cbf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neb2" cx="62%" cy="54%" r="45%">
+      <stop offset="0%" stop-color="#4cc9f0" stop-opacity="0.68"/>
+      <stop offset="55%" stop-color="#3a0ca3" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3a0ca3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#space)"/>
+  <ellipse cx="520" cy="430" rx="460" ry="310" transform="rotate(-18 520 430)" fill="url(#neb1)"/>
+  <ellipse cx="720" cy="490" rx="440" ry="270" transform="rotate(14 720 490)" fill="url(#neb2)"/>
+  <circle cx="580" cy="450" r="110" fill="#ffd6ff" opacity="0.25"/>
+  <!-- Stars -->
+  <g fill="#ffffff">
+    <circle cx="140" cy="130" r="2.2" opacity="0.8"/>
+    <circle cx="290" cy="210" r="1.5" opacity="0.7"/>
+    <circle cx="420" cy="95" r="2.5" opacity="0.9"/>
+    <circle cx="560" cy="180" r="1.4" opacity="0.6"/>
+    <circle cx="710" cy="120" r="2.8" opacity="0.95"/>
+    <circle cx="880" cy="210" r="1.8" opacity="0.8"/>
+    <circle cx="1040" cy="145" r="2.3" opacity="0.85"/>
+    <circle cx="180" cy="420" r="1.6" opacity="0.75"/>
+    <circle cx="260" cy="680" r="2.4" opacity="0.9"/>
+    <circle cx="440" cy="760" r="1.7" opacity="0.7"/>
+    <circle cx="630" cy="690" r="2.1" opacity="0.85"/>
+    <circle cx="810" cy="750" r="1.5" opacity="0.65"/>
+    <circle cx="990" cy="640" r="2.6" opacity="0.9"/>
+    <circle cx="1090" cy="450" r="1.8" opacity="0.75"/>
+    <circle cx="595" cy="445" r="4" opacity="1"/>
+    <circle cx="545" cy="470" r="3" opacity="0.95"/>
+  </g>
+</svg>

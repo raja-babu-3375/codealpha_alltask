@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#f3ede0"/>
+  <!-- Bauhaus geometric composition -->
+  <rect x="110" y="110" width="440" height="680" fill="#1b3a57"/>
+  <circle cx="550" cy="450" r="240" fill="#d95d39"/>
+  <path d="M550 210 A240 240 0 0 1 550 690 Z" fill="#f0a202"/>
+  <rect x="550" y="110" width="540" height="220" fill="#1e1e24"/>
+  <circle cx="880" cy="580" r="145" fill="#1e1e24"/>
+  <circle cx="880" cy="580" r="78" fill="#f3ede0"/>
+  <rect x="190" y="540" width="220" height="220" fill="#f0a202"/>
+  <line x1="110" y1="330" x2="1090" y2="330" stroke="#f3ede0" stroke-width="14"/>
+  <line x1="550" y1="110" x2="550" y2="790" stroke="#f3ede0" stroke-width="14"/>
+</svg>
